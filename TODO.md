@@ -88,7 +88,7 @@
       matches Python bit-for-bit after the redesign. Runtime roughly doubles (extra
       Poisson solve per step, ~35 min for 30,000 steps instead of ~19 min).
 - [x] **Fix temperature inlet/outlet BC to use ghost cells only, no direct cell-value
-      overwrite.** `rk2_step`/`advance_temperature` were forcibly setting
+      overwrite.** `rk2_step` was forcibly setting
       `T[:,0]=0`/`T[:,-1]=T[:,-2]` after every stage, even though `compute_rhs_T` already
       handles the Dirichlet inlet / zero-gradient outlet correctly via ghost cells
       (`T_ghost_in=-T[:,0]`, `T_ghost_out=T[:,-1]`). Since `T[:,0]`/`T[:,-1]` are cell
@@ -97,8 +97,7 @@
       *entire* first z-column (including cells right next to the heated wall) to exactly
       zero, when physically the near-wall region right at the inlet legitimately heats up
       quickly (wall flux applies from z=0 onward; near-wall axial velocity is ~0 due to
-      no-slip, so local radial conduction dominates there). Fixed in `rk2_step.py/.m` and
-      `advance_temperature.py/.m`; also removed the now-redundant/inconsistent overwrite
+      no-slip, so local radial conduction dominates there). Fixed in `rk2_step.py/.m`; also removed the now-redundant/inconsistent overwrite
       from `apply_bc_T` (Python + MATLAB), which is now a no-op kept only for interface
       uniformity with `apply_all_bc`. Verified stable over 3000+ steps; MATLAB still
       matches Python bit-for-bit.
