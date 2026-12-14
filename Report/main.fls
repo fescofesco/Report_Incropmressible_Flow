@@ -127,6 +127,8 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\array.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\array.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\booktabs\booktabs.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\booktabs\booktabs.sty
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\longtable.sty
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\longtable.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\bm.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\tools\bm.sty
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\pdfpages\pdfpages.sty
@@ -294,6 +296,8 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\epstopdf-pkg\epstop
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\caption\ltcaption.sty
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\tex\latex\caption\ltcaption.sty
 INPUT .\main.out
 INPUT .\main.out
 INPUT main.out
@@ -382,6 +386,7 @@ INPUT ..\Heun\Plots_python\geometry_diagram.png
 INPUT ..\Heun\Plots_python\geometry_diagram.png
 INPUT ..\Heun\Plots_python\geometry_diagram.png
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\jknappen\ec\tcrm1200.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\cm-super\cm-super-ts1.enc
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmti12.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmr10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmi10.tfm
@@ -412,6 +417,10 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbsy10.t
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy7.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy5.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmtt10.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss12.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss8.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss8.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss10.tfm
 INPUT ..\AdamsBashfort2\Plots_matlab\convergence.png
 INPUT ..\AdamsBashfort2\Plots_matlab\convergence.png
 INPUT ..\AdamsBashfort2\Plots_matlab\convergence.png
@@ -469,6 +478,8 @@ INPUT 2_2D_cylindrical_coordinates_uw.tex
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmi12.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmsy10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmex10.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss17.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmib10.tfm
@@ -476,10 +487,13 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbsy10.t
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmi12.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmsy10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmex10.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss12.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss8.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmib10.tfm
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbsy10.tfm
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmss8.tfm
 INPUT ..\AdamsBashfort2\src_matlab\constants.m
 INPUT ..\AdamsBashfort2\src_matlab\constants.m
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmtt10.tfm
@@ -506,12 +520,6 @@ INPUT ..\AdamsBashfort2\src_matlab\apply_bc_u.m
 INPUT ..\AdamsBashfort2\src_matlab\apply_bc_T.m
 INPUT ..\AdamsBashfort2\src_matlab\apply_bc_T.m
 INPUT ..\AdamsBashfort2\src_matlab\apply_bc_T.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_w.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_w.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_w.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_u.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_u.m
-INPUT ..\AdamsBashfort2\src_matlab\predictor_u.m
 INPUT ..\AdamsBashfort2\src_matlab\upwind2_face.m
 INPUT ..\AdamsBashfort2\src_matlab\upwind2_face.m
 INPUT ..\AdamsBashfort2\src_matlab\upwind2_face.m
@@ -554,9 +562,6 @@ INPUT ..\AdamsBashfort2\src_matlab\update_pressure.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_rhs_T.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_rhs_T.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_rhs_T.m
-INPUT ..\AdamsBashfort2\src_matlab\advance_temperature.m
-INPUT ..\AdamsBashfort2\src_matlab\advance_temperature.m
-INPUT ..\AdamsBashfort2\src_matlab\advance_temperature.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_residuals.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_residuals.m
 INPUT ..\AdamsBashfort2\src_matlab\compute_residuals.m
@@ -575,8 +580,6 @@ INPUT ..\AdamsBashfort2\src_matlab\diverging_bwr.m
 INPUT main.aux
 INPUT .\main.out
 INPUT .\main.out
-INPUT C:\Users\scope\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\tcrm1200.pk
-INPUT C:\Users\scope\AppData\Local\MiKTeX\fonts\pk\ljfour\jknappen\ec\dpi600\tcrm1200.pk
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmbx10.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmbx10.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmbx12.pfb
@@ -607,6 +610,8 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\c
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr7.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr8.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr8.pfb
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmss8.pfb
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmss8.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy10.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy10.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy6.pfb
@@ -623,3 +628,5 @@ INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\c
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmtt12.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\symbols\msam10.pfb
 INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\symbols\msam10.pfb
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\cm-super\sfrm1200.pfb
+INPUT C:\Users\scope\AppData\Local\Programs\MiKTeX\fonts\type1\public\cm-super\sfrm1200.pfb

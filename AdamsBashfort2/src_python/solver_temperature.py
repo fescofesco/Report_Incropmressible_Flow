@@ -154,21 +154,3 @@ def compute_rhs_T(T, u, w, r_c, r_f, dr, dz, Re, Pr):
     visc_z = alpha * (T_zext[:, 2:] - 2.0 * T + T_zext[:, :-2]) / dz**2
 
     return -conv_r - conv_z + visc_r + visc_z
-
-
-def advance_temperature(T, u, w, r_c, r_f, dr, dz, dt, Re, Pr):
-    """
-    Advance temperature by one explicit Euler step (thin wrapper around
-    compute_rhs_T). Kept for simple/one-off use; the main time loop uses
-    compute_rhs_T directly to build the second-order AB2 update.
-
-    Returns
-    -------
-    T_new : ndarray (n_r, n_z)
-    """
-    rhs = compute_rhs_T(T, u, w, r_c, r_f, dr, dz, Re, Pr)
-    T_new = T + dt * rhs
-
-    # Inlet/outlet are enforced via ghost cells inside compute_rhs_T; no
-    # direct cell-value overwrite is needed.
-    return T_new

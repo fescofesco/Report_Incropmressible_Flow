@@ -153,23 +153,6 @@ def compute_rhs_w(w, u, r_c, r_f, dr, dz, Re):
     return -conv_r - conv_z + visc_r + visc_z
 
 
-def predictor_w(w, u, r_c, r_f, dr, dz, dt, Re):
-    """
-    Advance axial velocity by one explicit Euler step (no pressure).
-    Thin wrapper around compute_rhs_w; the main time loop uses
-    compute_rhs_w directly to build the second-order AB2 update.
-
-    Returns
-    -------
-    w_star : ndarray (n_r, n_z+1)  predicted axial velocity (BCs NOT yet reapplied)
-    """
-    rhs = compute_rhs_w(w, u, r_c, r_f, dr, dz, Re)
-    w_star = w.copy()
-    w_star[:, 1:-1] = w[:, 1:-1] + dt * rhs
-    # Boundary faces are left as-is (inlet/outlet set by apply_bc_w)
-    return w_star
-
-
 # ---------------------------------------------------------------------------
 # Radial velocity predictor  u*
 # ---------------------------------------------------------------------------
@@ -273,20 +256,3 @@ def compute_rhs_u(u, w, r_c, r_f, dr, dz, Re):
     visc_z = (u_ext[1:-1, 2:] - 2.0 * u_int + u_ext[1:-1, :-2]) / dz**2 / Re
 
     return -conv_r - conv_z + visc_r + visc_z
-
-
-def predictor_u(u, w, r_c, r_f, dr, dz, dt, Re):
-    """
-    Advance radial velocity by one explicit Euler step (no pressure).
-    Thin wrapper around compute_rhs_u; the main time loop uses
-    compute_rhs_u directly to build the second-order AB2 update.
-
-    Returns
-    -------
-    u_star : ndarray (n_r+1, n_z)
-    """
-    rhs = compute_rhs_u(u, w, r_c, r_f, dr, dz, Re)
-    u_star = u.copy()
-    u_star[1:-1, :] = u[1:-1, :] + dt * rhs
-    # Axis and wall faces stay 0 (enforced by apply_bc_u after this call)
-    return u_star

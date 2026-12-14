@@ -9,7 +9,7 @@
 
 \emph{Note on notation:} this appendix derives the FVM discretisation, projection method,
 and ghost-cell treatment in general form, illustrating $u$ and $w$ as cell-centred quantities
-near each boundary for schematic clarity. The staggered grid actually implemented (Table~2 in
+near each boundary for schematic clarity. The staggered grid actually implemented (Table~\ref{tab:ghost} in
 the main text) instead stores $u$ exactly \emph{at} the axis and wall faces and $w$ exactly
 \emph{at} the inlet and outlet faces, so those boundary-normal components are set directly
 (Dirichlet) rather than via a mirrored ghost cell; only the wall-tangential component and the

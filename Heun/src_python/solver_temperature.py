@@ -43,7 +43,7 @@ def compute_rhs_T(T, u, w, r_c, r_f, dr, dz, Re, Pr):
 
         RHS = -conv_r - conv_z + visc_r + visc_z
 
-    so that advance_temperature() / an RK2 stage can each apply their own
+    so that each RK2 stage can apply its own
     time-stepping weight to it (needed for the 2nd-order Heun scheme in
     time_integration.py).
 
@@ -156,21 +156,3 @@ def compute_rhs_T(T, u, w, r_c, r_f, dr, dz, Re, Pr):
     visc_z = alpha * (T_zext[:, 2:] - 2.0 * T + T_zext[:, :-2]) / dz**2
 
     return -conv_r - conv_z + visc_r + visc_z
-
-
-def advance_temperature(T, u, w, r_c, r_f, dr, dz, dt, Re, Pr):
-    """
-    Advance temperature by one explicit Euler step (thin wrapper around
-    compute_rhs_T). Kept for simple/one-off use; the main time loop uses
-    compute_rhs_T directly to build the 2nd-order Heun (RK2) update.
-
-    Returns
-    -------
-    T_new : ndarray (n_r, n_z)
-    """
-    rhs = compute_rhs_T(T, u, w, r_c, r_f, dr, dz, Re, Pr)
-    T_new = T + dt * rhs
-
-    # Inlet/outlet are enforced via ghost cells inside compute_rhs_T; no
-    # direct cell-value overwrite needed (see rk2_step.py for the rationale).
-    return T_new

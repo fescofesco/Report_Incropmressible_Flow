@@ -12,6 +12,7 @@
 \usepackage{hyperref}
 \usepackage{siunitx}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{array}
 \usepackage{bm}
 \usepackage{pdfpages}
@@ -343,7 +344,10 @@ The computational domain is:
     \Omega = \{(r, z) : 0 \leq r \leq 0.5, \quad 0 \leq z \leq 50\}
 \end{equation}
 
-A \textbf{staggered grid} (MAC grid) is used:
+A \textbf{staggered grid} (MAC grid) is used.
+``Staggered'' means that the unknowns are not all stored at the same points: the pressure and temperature live at the cell centres, whereas each velocity component is shifted by half a cell and lives on the cell faces it crosses.
+The pressure difference between two neighbouring cell centres then acts directly on the velocity stored on the face between them, which couples pressure and velocity tightly and rules out the spurious ``checkerboard'' pressure fields that a grid with all variables at the same points (a \emph{collocated} grid) admits.
+The storage locations are:
 \begin{itemize}
     \item Scalar variables ($p$, $\theta$): cell centres $(r_{c,i},\, z_{c,j})$
     \item Radial velocity $u$: radial faces $(r_{f,i},\, z_{c,j})$
@@ -706,7 +710,7 @@ A segregated approach is used. Each time step consists of:
 \label{sec:poisson_solver}
 
 The assignment requires a \emph{direct} solution method for the pressure Poisson equation, and requires it to be \emph{programmed} rather than delegated to a library routine.
-Accordingly no use is made of MATLAB's backslash operator (\texttt{A\textbackslash b}, i.e.\ the UMFPACK sparse LU), of \texttt{decomposition}, or of SciPy's \texttt{spsolve}: the elimination is written out in \texttt{lu\_factor.m}, \texttt{lu\_solve.m}, \texttt{factorize\_poisson.m} and \texttt{solve\_poisson.m}.
+Accordingly no use is made of MATLAB's backslash operator (\texttt{A\textbackslash b}, i.e.\ the UMFPACK sparse LU), or of \texttt{decomposition}: the elimination is written out in \texttt{lu\_factor.m}, \texttt{lu\_solve.m}, \texttt{factorize\_poisson.m} and \texttt{solve\_poisson.m}.
 Backslash appears in exactly one file in the whole repository, the verification script \texttt{verify\_poisson\_solver.m}, where it serves as an independent reference (Sec.~\ref{sec:poisson_verification}).
 
 In the terminology of the course notes~\cite{Steiner2025}, Sec.~III.3.1, the scheme used here
@@ -983,13 +987,14 @@ no convergence test.}
 
 
 \paragraph{Cost.}
-The operator is constant in time, so the factorisation~\eqref{eq:schur} is performed once, before the time loop, at a cost of $O(n_z\,n_r^3) \approx 3 \times 10^{7}$ flops --- 0.16\,s measured, in both MATLAB and Python.
+The operator is constant in time, so the factorisation~\eqref{eq:schur} is performed once, before the time loop, at a cost of $O(n_z\,n_r^3) \approx 3 \times 10^{7}$ flops --- 0.16\,s measured.
+(A \emph{flop} is one floating-point operation, i.e.\ a single addition, subtraction, multiplication or division of two real numbers; counting flops is the usual hardware-independent measure of the work a linear-algebra algorithm requires.)
 This is the advantage of LU-type factorisation stressed in~\cite{Steiner2025}: when the
 coefficient matrix does not change --- as here, with a temporally constant mesh --- the costly
 factorisation has to be carried out only once, and every subsequent solve needs only the cheap
 substitution steps.
 Each subsequent Poisson solve is then only the two sweeps above, i.e.\ two $50 \times 50$ matrix--vector products per axial station, $O(n_z\,n_r^2) \approx 1.2 \times 10^{6}$ flops.
-Measured: 1.8\,ms per solve in MATLAB and 1.0\,ms in Python, the same order as the backslash solve it replaces (0.5--0.9\,ms) and negligible beside the momentum and energy right-hand-side evaluations.
+Measured: 1.8\,ms per solve, the same order as the backslash solve it replaces (0.5--0.9\,ms) and negligible beside the momentum and energy right-hand-side evaluations.
 
 \paragraph{Stability without pivoting between blocks.}
 By construction the diagonal coefficient of Eq.~\eqref{eq:poisson} is minus the sum of the four neighbour coefficients, so $|a_{kk}| = \sum_{l \neq k} |a_{kl}|$ in every interior row, with strict inequality in the Dirichlet outlet rows.
@@ -1004,40 +1009,153 @@ Boundary conditions for $p'$:
     \item Outlet ($z=50$): Dirichlet $p' = 0$ is imposed at the last pressure cell centre as the reference. This location is half a cell upstream of the physical outlet face, so the condition is a discrete pressure reference rather than an exactly face-centred outlet condition.
 \end{itemize}
 
+\subsection{Worked Example: the Thomas Algorithm on a Small System}
+\label{sec:thomas_example}
+
+To make the elimination concrete, the algorithm is carried out by hand on two small systems that have exactly the structure of the production operator.
+
+\paragraph{Scalar case ($n_r = 1$, $n_z = 4$).}
+With a single radial cell the radial coefficients vanish ($e_1 = w_1 = 0$), every block shrinks to one number, and the block Thomas algorithm becomes the classical scalar Thomas algorithm (TDMA).
+Taking $a_z = 1$, the four equations (Neumann inlet in row~1, Dirichlet outlet in row~4) are
+\begin{equation}
+    \begin{bmatrix}
+        -1 & 1 & 0 & 0 \\
+        1 & -2 & 1 & 0 \\
+        0 & 1 & -2 & 1 \\
+        0 & 0 & 0 & 1
+    \end{bmatrix}
+    \begin{bmatrix} p_1 \\ p_2 \\ p_3 \\ p_4 \end{bmatrix}
+    =
+    \begin{bmatrix} 1 \\ 2 \\ 3 \\ 0 \end{bmatrix} .
+\end{equation}
+\emph{Elimination} (Eq.~\eqref{eq:schur}; done once). Each pivot is the diagonal entry minus the product of the two off-diagonal entries divided by the previous pivot:
+\begin{equation}
+    M_1 = -1, \qquad
+    M_2 = -2 - \frac{1\cdot 1}{M_1} = -1, \qquad
+    M_3 = -2 - \frac{1\cdot 1}{M_2} = -1, \qquad
+    M_4 = 1 .
+\end{equation}
+\emph{Forward sweep}, $y_j = (b_j - a_z\,y_{j-1})/M_j$:
+\begin{equation}
+    y_1 = \frac{1}{-1} = -1, \qquad
+    y_2 = \frac{2 - (-1)}{-1} = -3, \qquad
+    y_3 = \frac{3 - (-3)}{-1} = -6, \qquad
+    y_4 = 0 .
+\end{equation}
+\emph{Back substitution}, $p_j = y_j - a_z\,p_{j+1}/M_j$:
+\begin{equation}
+    p_4 = 0, \qquad
+    p_3 = -6 - \frac{0}{-1} = -6, \qquad
+    p_2 = -3 - \frac{-6}{-1} = -9, \qquad
+    p_1 = -1 - \frac{-9}{-1} = -10 .
+\end{equation}
+Inserting $\mathbf{p} = (-10,\,-9,\,-6,\,0)^{\mathsf T}$ reproduces the right-hand side: $-(-10) + (-9) = 1$, \ $-10 + 18 - 6 = 2$, \ $-9 + 12 + 0 = 3$.
+The system is solved exactly in one pass down and one pass up, without iteration.
+
+\paragraph{Block case ($n_r = 2$, $n_z = 3$).}
+Now take a miniature pipe with two radial cells and three axial stations, $\Delta r = \Delta z = 0.25$, so that $r_c = (0.125,\,0.375)$ and $r_f = (0,\,0.25,\,0.5)$.
+The coefficients are
+\begin{gather}
+    a_z = \frac{1}{\Delta z^2} = 16, \qquad
+    e_1 = \frac{0.25}{0.125 \cdot 0.25^2} = 32, \qquad
+    w_2 = \frac{0.25}{0.375 \cdot 0.25^2} = \frac{32}{3}, \\
+    w_1 = 0 \ \text{(centreline)}, \qquad e_2 = 0 \ \text{(wall)} .
+\end{gather}
+Dividing every equation by $a_z = 16$ (which leaves the solution unchanged and makes $a_z = 1$ in the formulas) and ordering the unknowns station by station, $\mathbf{p} = (p_{1,1},\,p_{2,1} \mid p_{1,2},\,p_{2,2} \mid p_{1,3},\,p_{2,3})^{\mathsf T}$, the $6 \times 6$ system with a chosen right-hand side reads
+\begin{equation}
+    \left[\begin{array}{cc|cc|cc}
+        -3 & 2 & 1 & 0 & 0 & 0 \\
+        \tfrac{2}{3} & -\tfrac{5}{3} & 0 & 1 & 0 & 0 \\ \hline
+        1 & 0 & -4 & 2 & 1 & 0 \\
+        0 & 1 & \tfrac{2}{3} & -\tfrac{8}{3} & 0 & 1 \\ \hline
+        0 & 0 & 0 & 0 & 1 & 0 \\
+        0 & 0 & 0 & 0 & 0 & 1
+    \end{array}\right]
+    \mathbf{p}
+    =
+    \left[\begin{array}{c} 1 \\ 2 \\ \hline 3 \\ 4 \\ \hline 0 \\ 0 \end{array}\right] ,
+\end{equation}
+i.e.\ the diagonal blocks are $\mathbf{D}_1$ (inlet, $a_z$ counted once), $\mathbf{D}_2$ (interior) and $\mathbf{D}_3 = \mathbf{I}$ (outlet), and the off-diagonal blocks are $a_z\mathbf{I} = \mathbf{I}$.
+The steps are the same as in the scalar case, with ``divide by the pivot'' replaced by ``multiply by the inverse of the pivot block''.
+
+\emph{Elimination} (once):
+\begin{equation}
+    \mathbf{M}_1 = \mathbf{D}_1 =
+    \begin{bmatrix} -3 & 2 \\ \tfrac{2}{3} & -\tfrac{5}{3} \end{bmatrix},
+    \qquad
+    \mathbf{M}_1^{-1} = \frac{1}{11}\begin{bmatrix} -5 & -6 \\ -2 & -9 \end{bmatrix}
+    \approx \begin{bmatrix} -0.4545 & -0.5455 \\ -0.1818 & -0.8182 \end{bmatrix},
+\end{equation}
+\begin{equation}
+    \mathbf{M}_2 = \mathbf{D}_2 - a_z^2\,\mathbf{M}_1^{-1}
+    = \begin{bmatrix} -4 & 2 \\ \tfrac{2}{3} & -\tfrac{8}{3} \end{bmatrix}
+      - \frac{1}{11}\begin{bmatrix} -5 & -6 \\ -2 & -9 \end{bmatrix}
+    = \begin{bmatrix} -\tfrac{39}{11} & \tfrac{28}{11} \\[2pt] \tfrac{28}{33} & -\tfrac{61}{33} \end{bmatrix},
+\end{equation}
+\begin{equation}
+    \mathbf{M}_2^{-1} = \frac{1}{145}\begin{bmatrix} -61 & -84 \\ -28 & -117 \end{bmatrix}
+    \approx \begin{bmatrix} -0.4207 & -0.5793 \\ -0.1931 & -0.8069 \end{bmatrix},
+    \qquad
+    \mathbf{M}_3 = \mathbf{I} \ \ \text{(Dirichlet outlet block)} .
+\end{equation}
+
+\emph{Forward sweep}:
+\begin{align}
+    \mathbf{y}_1 &= \mathbf{M}_1^{-1}\mathbf{b}_1
+                  = \mathbf{M}_1^{-1}\begin{bmatrix} 1 \\ 2 \end{bmatrix}
+                  = \frac{1}{11}\begin{bmatrix} -17 \\ -20 \end{bmatrix}, \\
+    \mathbf{y}_2 &= \mathbf{M}_2^{-1}\big(\mathbf{b}_2 - \mathbf{y}_1\big)
+                  = \mathbf{M}_2^{-1}\,\frac{1}{11}\begin{bmatrix} 50 \\ 64 \end{bmatrix}
+                  = \frac{1}{145}\begin{bmatrix} -766 \\ -808 \end{bmatrix}, \\
+    \mathbf{y}_3 &= \mathbf{b}_3 = \mathbf{0} .
+\end{align}
+
+\emph{Back substitution}:
+\begin{align}
+    \mathbf{p}_3 &= \mathbf{0}, \\
+    \mathbf{p}_2 &= \mathbf{y}_2 - \mathbf{M}_2^{-1}\mathbf{p}_3
+                 = \frac{1}{145}\begin{bmatrix} -766 \\ -808 \end{bmatrix}
+                 \approx \begin{bmatrix} -5.2828 \\ -5.5724 \end{bmatrix}, \\
+    \mathbf{p}_1 &= \mathbf{y}_1 - \mathbf{M}_1^{-1}\mathbf{p}_2
+                 = \frac{1}{145}\begin{bmatrix} -1013 \\ -1064 \end{bmatrix}
+                 \approx \begin{bmatrix} -6.9862 \\ -7.3379 \end{bmatrix} .
+\end{align}
+Substituting back confirms the result, e.g.\ for the first row $-3\,(-6.9862) + 2\,(-7.3379) + (-5.2828) = 1.000$.
+On this $2 \times 3$ grid the production routines \texttt{factorize\_poisson.m} and \texttt{solve\_poisson.m} return the same $\mathbf{M}_j^{-1}$ and the same $\mathbf{p}$ to all printed digits.
+
+The production solver does precisely this with $n_z = 250$ stations and $50 \times 50$ blocks instead of three stations and $2 \times 2$ blocks: the $\mathbf{M}_j^{-1}$ are computed and stored once, and each time step repeats only the forward sweep and the back substitution with a new right-hand side.
+
 \subsection{Verification of the Poisson Solver}
 \label{sec:poisson_verification}
 
 Because the elimination is written by hand, it is verified explicitly.
-\texttt{verify\_poisson\_solver.m} (and its Python twin \texttt{verify\_poisson\_solver.py}) applies the solver to a random, divergence-carrying velocity predictor on the production grid and compares it with the same system assembled independently as a sparse matrix by \texttt{build\_poisson\_matrix.m} --- a routine that is otherwise unused by the time loop and is kept only for this check.
+\texttt{verify\_poisson\_solver.m} applies the solver to a random, divergence-carrying velocity predictor on the production grid and compares it with the same system assembled independently as a sparse matrix by \texttt{build\_poisson\_matrix.m} --- a routine that is otherwise unused by the time loop and is kept only for this check.
 Table~\ref{tab:poisson_verify} lists the outcome.
 
 \begin{table}[H]
 \centering
 \caption{Verification of the hand-written direct Poisson solver on the production grid ($n_r = 50$, $n_z = 250$, $12{,}500$ unknowns). Relative residuals are $\lVert \mathbf{A}\mathbf{p}' - \mathbf{b}\rVert_\infty / \lVert \mathbf{b} \rVert_\infty$.}
 \label{tab:poisson_verify}
-\begin{tabular}{lcc}
+\begin{tabular}{lc}
 \toprule
-Quantity & MATLAB & Python \\
+Quantity & Value \\
 \midrule
-Dense LU kernel, $12\times12$ random system: $\lVert \mathbf{M}\mathbf{x}-\mathbf{b}\rVert_\infty$ & $1.2\times10^{-14}$ & $2.0\times10^{-15}$ \\
-Relative residual, block Thomas (this work)      & $1.7\times10^{-13}$ & $3.8\times10^{-13}$ \\
-Relative residual, reference library solver      & $4.6\times10^{-14}$ & $1.9\times10^{-13}$ \\
-$\lVert \mathbf{p}'_{\text{own}} - \mathbf{p}'_{\text{ref}}\rVert_\infty / \lVert \mathbf{p}'\rVert_\infty$ & $3.0\times10^{-10}$ & $4.4\times10^{-10}$ \\
-$\operatorname{cond}_1(\mathbf{A})$ (estimate)   & \multicolumn{2}{c}{$1.19\times10^{8}$} \\
-$\operatorname{cond}_1(\mathbf{A})\cdot\varepsilon_{\text{mach}}$ & \multicolumn{2}{c}{$2.6\times10^{-8}$} \\
-$\max|p'|$ on the outlet column (imposed $p'=0$) & $0$ & $0$ \\
-Factorisation time (once, before the time loop)  & $159$\,ms & $154$\,ms \\
-Solve time (per Poisson solve)                   & $1.80$\,ms & $0.97$\,ms \\
+Dense LU kernel, $12\times12$ random system: $\lVert \mathbf{M}\mathbf{x}-\mathbf{b}\rVert_\infty$ & $1.2\times10^{-14}$ \\
+Relative residual, block Thomas (this work)      & $1.7\times10^{-13}$ \\
+Relative residual, reference library solver      & $4.6\times10^{-14}$ \\
+$\lVert \mathbf{p}'_{\text{own}} - \mathbf{p}'_{\text{ref}}\rVert_\infty / \lVert \mathbf{p}'\rVert_\infty$ & $3.0\times10^{-10}$ \\
+$\operatorname{cond}_1(\mathbf{A})$ (estimate)   & $1.19\times10^{8}$ \\
+$\operatorname{cond}_1(\mathbf{A})\cdot\varepsilon_{\text{mach}}$ & $2.6\times10^{-8}$ \\
+$\max|p'|$ on the outlet column (imposed $p'=0$) & $0$ \\
+Factorisation time (once, before the time loop)  & $159$\,ms \\
+Solve time (per Poisson solve)                   & $1.80$\,ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The reference solver is MATLAB's sparse backslash (UMFPACK) and SciPy's \texttt{spsolve} (SuperLU) respectively.
+The reference solver is MATLAB's sparse backslash (UMFPACK).
 The meaningful accuracy measure is the \emph{backward} error: the hand-written solver and the library solver reach the same relative residual, to within a factor of four.
 The solution-level difference between them, $3\times10^{-10}$, is not an error in either solver but a consequence of the operator's conditioning --- it lies two orders of magnitude \emph{below} the bound $\operatorname{cond}_1(\mathbf{A})\,\varepsilon_{\text{mach}} = 2.6\times10^{-8}$, so the two are indistinguishable to the accuracy the discrete operator permits.
-
-The substitution was also checked end to end: running 200 Heun steps (400 Poisson solves) with the library solver and with the block-Thomas solver, starting from identical initial conditions, leaves $u$, $w$, $p$ and $\theta$ agreeing to a relative $1.6\times10^{-12}$ or better.
-Replacing the library call by the hand-written direct solver therefore changes the computed flow field only at round-off level.
 
 \subsection{Ghost Cells and Boundary Implementation}
 
@@ -1080,14 +1198,21 @@ An earlier version of this derivation incorrectly dropped the $\Rey\Pran$ factor
 The solver is implemented in MATLAB.
 Table~\ref{tab:modules} lists all functions and their roles.
 
-\begin{table}[H]
-\centering
+{\small
+\begin{longtable}{lp{8.5cm}}
 \caption{MATLAB function structure.}
-\label{tab:modules}
-\begin{tabular}{lp{8.5cm}}
+\label{tab:modules} \\
 \toprule
 \textbf{Function} & \textbf{Description} \\
 \midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table~\thetable\ (continued)}} \\
+\toprule
+\textbf{Function} & \textbf{Description} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
 \texttt{constants.m}          & Returns struct with physical parameters ($\Rey$, $\Pran$), grid sizes, time step, tolerances \\
 \texttt{make\_grid.m}         & Generates staggered grid: $r_c$, $r_f$, $z_c$, $z_f$, $\Delta r$, $\Delta z$ \\
 \texttt{initialise\_fields.m} & Allocates fields ($u$, $w$, $p$, $\theta$) with uniform initial conditions \\
@@ -1099,8 +1224,6 @@ Table~\ref{tab:modules} lists all functions and their roles.
 \texttt{compute\_rhs\_w.m}    & Explicit RHS of axial momentum (no pressure): 2nd-order upwind convection, central diffusion \\
 \texttt{compute\_rhs\_u.m}    & Explicit RHS of radial momentum (no pressure): 2nd-order upwind convection, central diffusion \\
 \texttt{compute\_rhs\_T.m}    & Explicit RHS of the energy equation: 2nd-order upwind convection, central diffusion \\
-\texttt{predictor\_w.m}       & Thin 1-stage-Euler wrapper around \texttt{compute\_rhs\_w.m} (kept for standalone use) \\
-\texttt{predictor\_u.m}       & Thin 1-stage-Euler wrapper around \texttt{compute\_rhs\_u.m} (kept for standalone use) \\
 \texttt{build\_poisson\_matrix.m} & Assembles the same operator as a sparse matrix; used only by \texttt{verify\_poisson\_solver.m} \\
 \texttt{lu\_factor.m}         & Hand-written Doolittle LU with partial pivoting, $\mathbf{P}\mathbf{M} = \mathbf{L}\mathbf{U}$ (elimination kernel) \\
 \texttt{lu\_solve.m}          & Forward/back substitution for the factors from \texttt{lu\_factor.m} \\
@@ -1109,7 +1232,6 @@ Table~\ref{tab:modules} lists all functions and their roles.
 \texttt{verify\_poisson\_solver.m} & Verifies the hand-written solver against the assembled operator and a library reference \\
 \texttt{correct\_velocity.m}  & Applies pressure-gradient correction to $u^*$, $w^*$ \\
 \texttt{update\_pressure.m}   & Updates pressure: $p^{n+1} = p^n + \alpha_p\,p'$ \\
-\texttt{advance\_temperature.m} & Thin 1-stage-Euler wrapper around \texttt{compute\_rhs\_T.m} (kept for standalone use) \\
 \texttt{ab2\_step.m}          & Advances $(u,w,p,\theta)$ with AB2 and one incremental pressure correction; stores the current RHS for the next step \\
 \texttt{compute\_divergence.m}   & Computes discrete divergence of velocity field \\
 \texttt{compute\_residuals.m}    & Computes convergence residuals ($R_{\text{cont}}$, $R_{\text{vel}}$, $R_{\theta}$) \\
@@ -1117,9 +1239,8 @@ Table~\ref{tab:modules} lists all functions and their roles.
 \texttt{analytical\_velocity.m}  & Hagen--Poiseuille velocity profile \\
 \texttt{analytical\_temperature.m} & Analytical temperature profile for constant wall heat flux \\
 \texttt{main.m}               & Main script: initialisation $\to$ time stepping $\to$ post-processing and plotting \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 \subsection{Algorithm Flowchart}
 
@@ -1403,7 +1524,7 @@ the internally inconsistent literal formula, never of a correctly posed simulati
 \centering
 \caption{Simulation parameters.}
 \label{tab:params}
-\begin{tabular}{lll}
+\begin{tabular}{llp{6.2cm}}
 \toprule
 \textbf{Parameter} & \textbf{Value} & \textbf{Description} \\
 \midrule
@@ -1592,9 +1713,10 @@ The numerical results reproduce the expected physics:
 \label{app:nusselt}
 
 This appendix derives from first principles why the fully developed Nusselt number for the
-present problem is exactly $\text{Nu}=48/11\approx4.3636$, and shows which Nusselt number each of
-the two candidate fully developed temperature profiles implies: the one printed on the assignment
-sheet and the corrected one used throughout this report and the code.
+present problem is exactly $\text{Nu}=48/11\approx4.3636$, using the corrected fully developed
+temperature profile that is used throughout this report and the code. The consequence of taking
+the profile printed on the assignment sheet literally ($\text{Nu}=24/11$) is discussed in
+Section~\ref{sec:nusselt-check}.
 
 All quantities are non-dimensional in the scaling of the assignment:
 \begin{equation}
@@ -1821,111 +1943,6 @@ constant wall \emph{temperature} gives the different value $\text{Nu}\approx3.66
 eigenvalue of the Graetz problem); $48/11$ is specifically the constant-heat-flux value relevant
 to this assignment.
 
-\subsection{Assignment-Literal Profile: Nu = 24/11}
-
-Taking the printed bracket $B_{\text{lit}}(s)=s^2-\tfrac14s^4-\tfrac34$ at face value:
-
-\paragraph{Wall value.}
-\begin{equation}
-    B_{\text{lit}}(1) = 1-\frac14-\frac34 = 0
-    \qquad\Longrightarrow\qquad
-    \theta_{\text{wall}} = 4z^* .
-\end{equation}
-
-\paragraph{Bulk value.} With the same flow-weighted average,
-\begin{align}
-    \left\langle s^2-\frac14 s^4 \right\rangle_w
-    &= 8\int_0^1\left(s^2-\frac14 s^4\right)\frac12\,s\,(1-s^2)\,\mathrm{d}s
-     = 8\cdot\frac{7}{192} = \frac{7}{24},\\
-    \left\langle B_{\text{lit}} \right\rangle_w
-    &= \frac{7}{24}-\frac34 = \frac{7}{24}-\frac{18}{24} = -\frac{11}{24}.
-\end{align}
-The literal formula therefore gives
-\begin{equation}
-    \theta_{\text{bulk,lit}} = 4z^* - \frac{11}{24}\Rey\Pran \neq 4z^*,
-\end{equation}
-i.e.\ it violates the global energy balance~\eqref{eq:app_bulk}, a second, independent symptom of
-the same defect.
-
-\paragraph{Nusselt number.} From Eq.~\eqref{eq:app_nusselt_def},
-\begin{align}
-    \theta_{\text{wall}}-\theta_{\text{bulk}}
-    &= 0-\left(-\frac{11}{24}\Rey\Pran\right) = \frac{11}{24}\Rey\Pran,\\
-    \text{Nu}_{\text{lit}} &= \frac{\Rey\Pran}{(11/24)\Rey\Pran}
-    = \frac{24}{11} \approx 2.1818 = \frac12\cdot\frac{48}{11}.
-\end{align}
-
-\paragraph{Origin of the factor of two.} The literal radial coefficients are $(1,\tfrac14)$ where
-the integration~\eqref{eq:app_second_integral} gives $(\tfrac12,\tfrac18)$, each doubled.
-Equivalently, the wall slope of the literal profile is
-\begin{equation}
-    \frac{\mathrm{d}}{\mathrm{d}r^*}\left[\Rey\Pran\left(s^2-\frac14 s^4\right)\right]_{s=1}
-    = \Rey\Pran\left(4s-2s^3\right)\Big|_{s=1}
-    = 2\Rey\Pran ,
-\end{equation}
-twice the physical wall gradient $\Rey\Pran$ required by the assignment's own stated condition
-$\lambda\,\partial T/\partial r|_{\text{wall}}=q_w$ (Eq.~\eqref{eq:app_wall_gradient}). A wall
-gradient twice as steep produces a wall-to-bulk temperature difference twice as large and, since
-$\text{Nu}\propto1/(\theta_{\text{wall}}-\theta_{\text{bulk}})$, a Nusselt number half as large.
-
-\subsection{Summary}
-
-With $k\equiv\Rey\Pran$ ($=500$ for $\Rey=100$, $\Pran=5$),
-Table~\ref{tab:app_temperature_formula_audit} compares the two profiles. The empirical
-cross-check against the converged CFD solution is given in Section~\ref{sec:nusselt-check}.
-
-\begin{table}[H]
-\centering
-\caption{Consistency of the corrected and assignment-literal fully developed temperature profiles, $k=\Rey\Pran$.}
-\label{tab:app_temperature_formula_audit}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.8cm}}
-\toprule
-\textbf{Quantity} & \textbf{Corrected profile} & \textbf{Assignment-literal profile} \\
-\midrule
-Radial bracket $B(s)$, $s=2r^*$ &
-$\frac12s^2-\frac18s^4-\frac{7}{48}$ &
-$s^2-\frac14s^4-\frac34$ \\
-Wall gradient $\partial\theta/\partial r^*|_{r^*=1/2}$ &
-$k$ &
-$2k$ \\
-$B$ at the wall ($s=1$) &
-$\frac{11}{48}$ &
-$0$ \\
-Flow-weighted mean $\langle B\rangle_w$ &
-$0$ &
-$-\frac{11}{24}$ \\
-$\theta_{\text{bulk}}$ &
-$4z^*$ &
-$4z^*-\frac{11}{24}k$ \\
-$\theta_{\text{wall}}-\theta_{\text{bulk}}$ &
-$\frac{11}{48}k$ &
-$\frac{11}{24}k$ \\
-Analytical Nusselt number &
-$48/11\approx4.3636$ &
-$24/11\approx2.1818$ \\
-Energy balance $\theta_{\text{bulk}}=4z^*$ &
-Satisfied &
-Violated \\
-Agreement with theory &
-Matches \cite{ShahLondon1978,Incropera} exactly &
-Half the textbook value; inconsistent with the stated wall BC \\
-$\text{Nu}$ from CFD (Section~\ref{sec:nusselt-check}) &
-$4.455$ ($z^*=29.9$) to $4.378$ ($z^*=48.9$), i.e.\ within $0.3\%$ of $48/11$ at the outlet &
-Not attainable (linear problem, flux-normalised Nu) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Thus the assignment-literal coefficients are not an alternative physical solution; they are a
-transcription with the radial terms doubled, equivalently missing the factor $\tfrac12$ on
-$\Rey\Pran$, and with $-\tfrac34$ in place of the energy-balance constant $-\tfrac{7}{48}$.
-Because the temperature equation, the wall boundary condition and the inlet condition
-$\theta_{\text{in}}=0$ are linear in $\theta$, multiplying the imposed wall heat flux by any
-constant $k'$ only scales the whole temperature field, $\theta\to k'\theta$. The flux-normalised
-Nusselt number~\eqref{eq:app_nusselt_def} therefore remains $48/11$ for the correctly posed
-problem, and no simulation can reproduce $24/11$.
-
 \newpage
 
 % ============================================================================
@@ -1954,8 +1971,6 @@ corresponds to a module in Table~\ref{tab:modules}.
 \lstinputlisting[caption={apply\_bc\_T.m --- Temperature boundary conditions}, label={lst:bcT}]{../AdamsBashfort2/src_matlab/apply_bc_T.m}
 
 \subsection{Momentum Solver}
-\lstinputlisting[caption={predictor\_w.m --- Axial velocity predictor}, label={lst:predw}]{../AdamsBashfort2/src_matlab/predictor_w.m}
-\lstinputlisting[caption={predictor\_u.m --- Radial velocity predictor}, label={lst:predu}]{../AdamsBashfort2/src_matlab/predictor_u.m}
 \lstinputlisting[caption={upwind2\_face.m --- 2nd-order upwind (linear-extrapolation) face-value helper}, label={lst:upwind2}]{../AdamsBashfort2/src_matlab/upwind2_face.m}
 \lstinputlisting[caption={compute\_rhs\_w.m --- Axial momentum RHS: 2nd-order upwind convection, central diffusion}, label={lst:rhsw}]{../AdamsBashfort2/src_matlab/compute_rhs_w.m}
 \lstinputlisting[caption={compute\_rhs\_u.m --- Radial momentum RHS: 2nd-order upwind convection, central diffusion}, label={lst:rhsu}]{../AdamsBashfort2/src_matlab/compute_rhs_u.m}
@@ -1974,7 +1989,6 @@ corresponds to a module in Table~\ref{tab:modules}.
 
 \subsection{Temperature Solver}
 \lstinputlisting[caption={compute\_rhs\_T.m --- Energy equation RHS: 2nd-order upwind convection, central diffusion}, label={lst:rhsT}]{../AdamsBashfort2/src_matlab/compute_rhs_T.m}
-\lstinputlisting[caption={advance\_temperature.m --- Temperature time advance}, label={lst:advT}]{../AdamsBashfort2/src_matlab/advance_temperature.m}
 
 \subsection{Convergence Monitoring}
 \lstinputlisting[caption={compute\_residuals.m --- Residual computation}, label={lst:residuals}]{../AdamsBashfort2/src_matlab/compute_residuals.m}
