@@ -29,6 +29,10 @@
 \newcommand{\pparder}[2]{\frac{\partial^2 #1}{\partial {#2}^2}}
 \newcommand{\Rey}{\text{Re}}
 \newcommand{\Pran}{\text{Pr}}
+% index target: \kw{name} marks the place a keyword is introduced,
+% the Stichwortverzeichnis refers to it with \pageref{kw:name}
+\newcommand{\kw}[1]{\phantomsection\label{kw:#1}}
+\newcommand{\kwp}[1]{\pageref{kw:#1}}
 
 % Listings style for MATLAB
 \definecolor{codegreen}{rgb}{0,0.5,0}
@@ -96,6 +100,70 @@
 \newpage
 
 % ============================================================================
+% STICHWORTVERZEICHNIS / ABBREVIATIONS
+% ============================================================================
+\section*{Stichwortverzeichnis: Abbreviations and Key Terms}
+\addcontentsline{toc}{section}{Stichwortverzeichnis: Abbreviations and Key Terms}
+
+The page number is the page on which the term is introduced or explained.
+
+{\small
+\begin{longtable}{@{}p{3.1cm}p{10.6cm}r@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning} & \textbf{Page} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Term} & \textbf{Meaning} & \textbf{Page} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Abbreviations}} \\[2pt]
+AB2      & Adams--Bashforth scheme of second order: explicit time stepping that extrapolates the right-hand side from the two latest time levels & \kwp{ab2} \\
+BC       & Boundary condition & \pageref{sec:bc} \\
+CFD      & Computational fluid dynamics: the numerical solution of the flow equations & \pageref{sec:nusselt-check} \\
+CFL      & Courant--Friedrichs--Lewy number $|v|\,\Delta t/\Delta x$: fraction of a cell the flow crosses in one time step; must stay below one for an explicit scheme & \kwp{cfl} \\
+CV       & Control volume: one cell of the grid, over which the equations are balanced & \kwp{fvm} \\
+FVM      & Finite volume method: the equations are integrated over each control volume and expressed through fluxes across its faces & \kwp{fvm} \\
+LU       & Decomposition of a matrix into a lower- and an upper-triangular factor & \kwp{doolittle} \\
+LUD      & Linear upwind differencing: second-order upwind scheme for the convective face value & \kwp{upwind} \\
+MAC      & Marker-and-Cell: origin of the staggered grid arrangement & \kwp{staggered} \\
+Nu       & Nusselt number $hD/\lambda$: dimensionless wall heat transfer coefficient & \pageref{sec:nusselt-check} \\
+Pe       & Cell Peclet number: ratio of convective to diffusive transport across one cell & \kwp{peclet} \\
+Pr       & Prandtl number $\mu c_v/\lambda$: ratio of momentum to thermal diffusivity & \pageref{sec:params} \\
+Re       & Reynolds number $\rho W_{\text{in}} D/\mu$: ratio of inertial to viscous forces & \pageref{sec:params} \\
+RHS      & Right-hand side: here the sum of the convective and diffusive terms of an equation & \kwp{ab2} \\
+TDMA     & Tridiagonal matrix algorithm, another name for the Thomas algorithm & \kwp{tdma} \\
+TVD      & Total variation diminishing: property of schemes that cannot create new over- or undershoots & \kwp{tvd} \\
+UMFPACK  & Sparse direct solver library behind MATLAB's backslash; used only as verification reference & \kwp{umfpack} \\[6pt]
+\multicolumn{3}{@{}l}{\emph{Key terms}} \\[2pt]
+Block tridiagonal    & Matrix whose non-zero entries form three diagonals of blocks; structure of the Poisson operator & \kwp{blocktri} \\
+Central differencing & Face value or gradient taken symmetrically from both neighbours; second order, used for diffusion & \kwp{central} \\
+Dirichlet / Neumann  & Boundary condition prescribing the value / the normal gradient of a quantity & \kwp{neumann} \\
+Divergence-free      & $\nabla\cdot\vec{u}=0$: mass conservation of an incompressible fluid & \kwp{divfree} \\
+Doolittle LU         & LU decomposition with ones on the diagonal of $\mathbf{L}$ & \kwp{doolittle} \\
+Flop                 & One floating-point operation; unit for the cost of an algorithm & \kwp{flop} \\
+Forward Euler        & First-order explicit time step along the slope at the old time level & \kwp{euler} \\
+Fully developed      & Flow state in which the profile no longer changes along the pipe & \pageref{sec:analytical} \\
+Ghost cell           & Fictitious cell outside the domain whose value enforces a boundary condition & \kwp{ghost} \\
+Hagen--Poiseuille    & Parabolic velocity profile of fully developed laminar pipe flow & \pageref{sec:analytical} \\
+Order $\mathcal{O}(h^n)$ & Remainder of a Taylor series whose leading term is proportional to $h^n$ & \kwp{taylor} \\
+Partial pivoting     & Row exchange that makes the largest column entry the pivot & \kwp{doolittle} \\
+Poisson equation     & Equation $\nabla^2 p' = b$ for the pressure correction & \kwp{poisson} \\
+Projection method    & Pressure-correction method: predict a velocity, then remove its divergence & \kwp{projection} \\
+Schur complement     & Diagonal block that remains after the preceding block has been eliminated & \kwp{schur} \\
+Staggered grid       & Pressure at cell centres, velocity components on cell faces & \kwp{staggered} \\
+Taylor series        & Expansion of a function about a point in powers of the distance & \kwp{taylor} \\
+Thomas algorithm     & Direct elimination for tridiagonal systems: one forward and one backward sweep & \kwp{tdma} \\
+Under-relaxation     & Applying only the fraction $\alpha_p$ of the pressure correction & \kwp{relax} \\
+Upwind scheme        & Face value taken from the side the flow comes from & \kwp{upwind} \\
+\end{longtable}
+}
+
+\newpage
+
+% ============================================================================
 % ASSIGNMENT
 % ============================================================================
 \section*{Assignment}
@@ -153,6 +221,7 @@ The flow enters with uniform velocity and temperature profiles:
 \end{figure}
 
 \subsection{Physical Parameters}
+\label{sec:params}
 
 \begin{itemize}
     \item Reynolds number: $\Rey = \dfrac{\rho W_{\text{in}} D}{\mu} = 100$
@@ -238,6 +307,7 @@ The stress tensor components for a Newtonian fluid are:
 Viscous dissipation (heat generated by internal friction) is neglected, per the problem statement.
 
 \subsection{Boundary Conditions}
+\label{sec:bc}
 
 \textbf{Inlet} ($z = 0$):
 \begin{equation}
@@ -344,7 +414,8 @@ The computational domain is:
     \Omega = \{(r, z) : 0 \leq r \leq 0.5, \quad 0 \leq z \leq 50\}
 \end{equation}
 
-A \textbf{staggered grid} (MAC grid) is used.
+\kw{staggered}A \textbf{staggered grid} (MAC grid) is used.
+MAC stands for \emph{Marker-and-Cell}, the method of Harlow and Welch (1965) for incompressible free-surface flow in which this arrangement of the unknowns was first introduced; the name has since become a synonym for the staggered arrangement itself.
 ``Staggered'' means that the unknowns are not all stored at the same points: the pressure and temperature live at the cell centres, whereas each velocity component is shifted by half a cell and lives on the cell faces it crosses.
 The pressure difference between two neighbouring cell centres then acts directly on the velocity stored on the face between them, which couples pressure and velocity tightly and rules out the spurious ``checkerboard'' pressure fields that a grid with all variables at the same points (a \emph{collocated} grid) admits.
 The storage locations are:
@@ -467,7 +538,7 @@ Grid parameters: $n_r = 50$ cells radially, $n_z = 250$ cells axially, giving:
 
 \subsection{Spatial Discretization: Finite Volume Method}
 
-The governing equations are integrated over each control volume using the FVM.
+\kw{fvm}The governing equations are integrated over each control volume (CV) using the finite volume method (FVM).
 After applying Gauss' divergence theorem, the volume integrals become surface flux integrals that are evaluated at control-volume faces.
 
 \subsubsection{Continuity (at scalar CV)}
@@ -486,14 +557,14 @@ $F=v\,\phi$ has to be evaluated at the cell \emph{faces}, which lie between two 
 face value $\phi_{\text{face}}$ must therefore be interpolated from neighbouring cells, and the
 choice of this interpolation is the convective scheme.
 
-The obvious choice is \textbf{central differencing}, the average of the two neighbours,
+\kw{central}The obvious choice is \textbf{central differencing}, the average of the two neighbours,
 \begin{equation}
     \phi_{\text{face}} = \tfrac12\left(\phi_i + \phi_{i+1}\right).
 \end{equation}
 It is second-order accurate but treats both sides of the face equally. Convection, however, is
 directional: information is carried \emph{with} the flow, so the value arriving at a face comes
 from the upstream side. When convection dominates diffusion, central differencing produces
-non-physical oscillations (over- and undershoots). The governing parameter is the cell Peclet
+\kw{peclet}non-physical oscillations (over- and undershoots). The governing parameter is the cell Peclet
 number, the ratio of convective to diffusive transport across one cell,
 \begin{equation}
     \text{Pe} = \frac{|v|\,\Delta x}{\nu_{\text{eff}}},
@@ -507,7 +578,7 @@ and $\text{Pe}_\theta = |w|\,\Delta z\,\Rey\Pran = 100$ for the energy equation.
 centreline, where $w\approx2$, these values double to $40$ and $200$. Pure central differencing
 is therefore unsuitable for the convective terms of this problem.
 
-\textbf{Upwind schemes} instead take the face value from the side the flow comes from, as
+\kw{upwind}\textbf{Upwind schemes} instead take the face value from the side the flow comes from, as
 decided by the sign of the transporting velocity at the face:
 \begin{itemize}
     \item \textbf{1st-order upwind}: $\phi_{\text{face}}=\phi_i$ if $v_{\text{face}}>0$ (flow
@@ -538,7 +609,7 @@ convective discretization is formally second-order accurate, as required by the 
 Diffusive terms retain standard \textbf{second-order central differencing}, since diffusion has
 no preferred direction.
 
-\paragraph{Trade-off: LUD is not bounded.} Second-order accuracy is not a boundedness guarantee.
+\paragraph{Trade-off: LUD is not bounded.}\kw{tvd} Second-order accuracy is not a boundedness guarantee.
 Because the extrapolated face value is not limited, LUD can overshoot or undershoot near sharp
 transients, boundaries, or insufficiently resolved gradients; the scheme is second-order in
 smooth regions but is not monotone or TVD everywhere. In the present simulation this appears
@@ -547,7 +618,18 @@ the first time steps (Fig.~\ref{fig:T_profiles}); on coarser grids the undershoo
 larger. Bounded alternatives are TVD schemes with flux limiters (e.g.\ minmod or van Leer),
 which blend LUD with 1st-order upwind wherever the solution gradient is steep.
 
-\paragraph{Why these reconstructions are second order.} Expand $\phi$ in a Taylor series about
+\paragraph{Why these reconstructions are second order.}\kw{taylor}
+A \emph{Taylor series} expresses the value of a smooth function at a neighbouring point through its value and its derivatives at a reference point~$x$:
+\begin{equation}
+    \phi(x+h) = \phi(x) + h\,\phi'(x) + \frac{h^2}{2}\,\phi''(x) + \frac{h^3}{6}\,\phi'''(x) + \dots
+    \label{eq:taylor}
+\end{equation}
+It is the tool for measuring the error of any difference formula: the discrete values are replaced by their expansions and compared, term by term, with the quantity that is to be approximated.
+The symbol $\mathcal{O}(h^3)$ (``terms of order $h^3$'') is exactly the continuation of this series: it stands for all the terms that are not written out, the largest of which is proportional to $h^3$.
+Nothing is neglected by writing it; it only records how fast the remainder vanishes under grid refinement --- halving $h$ reduces an $\mathcal{O}(h^3)$ remainder by a factor of $2^3 = 8$.
+The power of $h$ in the first term that a scheme fails to reproduce is its \emph{order of accuracy}.
+
+Applied here: expand $\phi$ in a Taylor series about
 the face location $x_f$ (face between cells $i$ and $i{+}1$, spacing $\Delta x$, upwind case
 $v_{\text{face}}>0$): with $x_i = x_f-\tfrac12\Delta x$ and $x_{i-1}=x_f-\tfrac32\Delta x$,
 \begin{equation}
@@ -591,7 +673,7 @@ resulting cellwise right-hand side is stored and updated as
         \theta_{i,j}^{n+1}=\theta_{i,j}^{n}+\Delta t
         \left(\tfrac32 R_{\theta,i,j}^{n}-\tfrac12 R_{\theta,i,j}^{n-1}\right),
 \end{equation}
-with a forward-Euler startup step when the previous right-hand side is unavailable. Heat
+with a forward-Euler startup step, $\theta^{n+1}=\theta^{n}+\Delta t\,R_\theta^{n}$ (Section~\ref{sec:temporal}), when the previous right-hand side is unavailable. Heat
 therefore first enters cells adjacent to the wall and then spreads radially and downstream;
 the centreline and downstream cells develop later because they receive heat through diffusion
 and axial advection rather than directly from the heated wall.
@@ -626,14 +708,22 @@ and the diffusive terms (central) are:
 The radial momentum equation is discretized analogously at u-face control volumes.
 
 \subsection{Temporal Discretization}
+\label{sec:temporal}
 
-Explicit second-order Adams--Bashforth time stepping is used. For a spatial
+\kw{ab2}Explicit second-order Adams--Bashforth (AB2) time stepping is used. For a spatial
 operator $F$, the update is
 \begin{align}
     F^{AB2} &= \tfrac{3}{2}F^n-\tfrac{1}{2}F^{n-1}, \\
     \phi^{n+1} &= \phi^n+\Delta t\,F^{AB2}.
 \end{align}
-The first step uses forward Euler because $F^{n-1}$ is not yet available. The
+The first step uses forward Euler because $F^{n-1}$ is not yet available.
+\kw{euler}\emph{Forward (explicit) Euler} is the simplest time-stepping scheme: the time derivative is replaced by the forward difference $(\phi^{n+1}-\phi^n)/\Delta t$ and the right-hand side is evaluated entirely at the known old time level,
+\begin{equation}
+    \phi^{n+1} = \phi^n + \Delta t\,F^n ,
+\end{equation}
+i.e.\ the solution is moved along the slope it has at the \emph{start} of the step, as if that slope stayed constant over $\Delta t$.
+``Forward'' refers to the difference looking forward in time from $t^n$; ``explicit'' means that $\phi^{n+1}$ follows directly from known values, without solving a system of equations.
+It needs only one old time level, which is why it can start the computation, but it is only first-order accurate. The
 current momentum and temperature RHS arrays are stored for the following step.
 AB2 needs one RHS evaluation and one pressure-Poisson solve per time step.
 
@@ -663,14 +753,14 @@ convection--diffusion operator.
 
 The time step $\Delta t = 0.002$ satisfies the stability constraints:
 \begin{itemize}
-    \item Convective CFL: $\Delta t / \Delta z = 0.01 \ll 1$
+\kw{cfl}    \item Convective CFL: $\Delta t / \Delta z = 0.01 \ll 1$
     \item Viscous stability: $\Delta t\,(1/\Rey)\,(1/\Delta r^2 + 1/\Delta z^2) \approx 0.2 < 0.5$
 \end{itemize}
 
 \subsection{Pressure Correction Method (Projection)}
 \label{sec:pressure-correction}
 
-A segregated approach is used. Each time step consists of:
+\kw{projection}A segregated approach is used. Each time step consists of:
 
 \begin{enumerate}
     \item \textbf{Predictor}: Extrapolate the convective--diffusive momentum
@@ -680,7 +770,7 @@ A segregated approach is used. Each time step consists of:
         \tfrac{3}{2}F^n-\tfrac{1}{2}F^{n-1}-\nabla p^n\right].
     \end{equation}
 
-    \item \textbf{Poisson equation}: Find pressure correction $p'$ such that the corrected velocity is divergence-free:
+\kw{poisson}    \item \textbf{Poisson equation}: Find pressure correction $p'$ such that the corrected velocity is divergence-free:
     \begin{equation}
         \frac{1}{r}\parder{}{r}\!\left(r\parder{p'}{r}\right) + \pparder{p'}{z}
         = \frac{1}{\Delta t}\left[\frac{1}{r}\parder{(r\,u^*)}{r} + \parder{w^*}{z}\right]
@@ -700,11 +790,28 @@ A segregated approach is used. Each time step consists of:
         w^{n+1}_{i,j} &= w^*_{i,j} - \Delta t\,\frac{p'_{i,j} - p'_{i,j-1}}{\Delta z}
     \end{align}
 
-    \item \textbf{Pressure update} with under-relaxation:
+\kw{relax}    \item \textbf{Pressure update} with under-relaxation:
     \begin{equation}
         p^{n+1} = p^n + \alpha_p\,p', \qquad \alpha_p = 0.7
     \end{equation}
 \end{enumerate}
+
+\paragraph{Why the corrected velocity must be divergence-free.}\kw{divfree}
+The requirement is not a numerical device but the mass balance itself.
+For a fluid of constant density, conservation of mass reduces to the continuity equation $\nabla\cdot\vec{u}=0$: as much volume leaves every control volume as enters it.
+This is the defining assumption of incompressible flow, and unlike the momentum and energy equations it contains no time derivative --- it is a \emph{constraint} that the velocity field has to satisfy at every instant, not an equation that advances something in time.
+
+Conversely, the incompressible equations contain no evolution equation for the pressure: there is no equation of state linking $p$ to $\rho$, and $p$ appears only through its gradient in the momentum equations.
+The pressure is therefore not a thermodynamic variable here; its only role is to take, at every instant, exactly the value that keeps the velocity field divergence-free.
+The projection method uses the constraint to determine the pressure:
+\begin{enumerate}
+    \item The predictor $\vec{u}^{*}$ is built with the \emph{old} pressure $p^n$, so in general $\nabla\cdot\vec{u}^{*}\neq 0$: it contains all the physics of convection and diffusion but does not conserve mass.
+    \item The only thing missing in $\vec{u}^{*}$ is the change of the pressure gradient over the step, so the new velocity is sought in the form $\vec{u}^{n+1}=\vec{u}^{*}-\Delta t\,\nabla p'$.
+    \item Taking the divergence and \emph{demanding} $\nabla\cdot\vec{u}^{n+1}=0$ gives $\nabla^2 p' = \nabla\cdot\vec{u}^{*}/\Delta t$, which is the Poisson equation~\eqref{eq:poisson}. Its right-hand side is the mass imbalance of the predictor; $p'$ is the pressure change needed to remove it.
+\end{enumerate}
+Mathematically this is a Helmholtz decomposition: every vector field can be split uniquely into a divergence-free part and the gradient of a scalar. The correction step subtracts the gradient part of $\vec{u}^{*}$ and keeps the divergence-free part --- hence ``projection''. Because the subtracted field is a gradient, it is irrotational, so the correction changes only the mass balance and leaves the vorticity produced by convection and diffusion untouched.
+
+If the corrected field were not divergence-free, each cell would act as a spurious source or sink of mass. The conservative form of the momentum and energy equations used in the finite-volume discretization, e.g.\ $\partial(w\theta)/\partial z$ instead of $w\,\partial\theta/\partial z$, is equivalent to the physical transport equation only when $\nabla\cdot\vec{u}=0$, so a mass imbalance would also create artificial sources of momentum and heat. In the converged solution the discrete divergence is at round-off level ($R_{\text{cont}}\sim10^{-14}$, Section~\ref{sec:convergence}).
 
 \subsection{Poisson Solver}
 \label{sec:poisson_solver}
@@ -713,7 +820,7 @@ The assignment requires a \emph{direct} solution method for the pressure Poisson
 Accordingly no use is made of MATLAB's backslash operator (\texttt{A\textbackslash b}, i.e.\ the UMFPACK sparse LU), or of \texttt{decomposition}: the elimination is written out in \texttt{lu\_factor.m}, \texttt{lu\_solve.m}, \texttt{factorize\_poisson.m} and \texttt{solve\_poisson.m}.
 Backslash appears in exactly one file in the whole repository, the verification script \texttt{verify\_poisson\_solver.m}, where it serves as an independent reference (Sec.~\ref{sec:poisson_verification}).
 
-In the terminology of the course notes~\cite{Steiner2025}, Sec.~III.3.1, the scheme used here
+\kw{tdma}In the terminology of the course notes~\cite{Steiner2025}, Sec.~III.3.1, the scheme used here
 combines two of the four direct solvers presented there: the Thomas algorithm (TDMA, method~(C)),
 in its block form, as the outer elimination, with an LU decomposition (method~(B)) as the kernel
 that factorises each block.
@@ -726,7 +833,7 @@ is the direct extension of that algorithm to the two-dimensional operator.
 The iterative alternatives of Sec.~III.3.2 (Gauss--Seidel, SOR, LSOR, ADISOR) are excluded by the
 assignment's requirement of a \emph{direct} method.
 
-\paragraph{Block structure.}
+\paragraph{Block structure.}\kw{blocktri}
 Group the $n_r \cdot n_z = 12{,}500$ unknowns by axial station~$j$, so that column~$j$ of the field $p'$ forms one block $\mathbf{p}_j$ of length~$n_r$.
 The five-point stencil of Eq.~\eqref{eq:poisson} couples a cell only to its radial neighbours (same~$j$) and to $j \pm 1$, so the operator is \textbf{block tridiagonal} with $n_z = 250$ blocks of size $n_r \times n_r = 50 \times 50$:
 \begin{equation}
@@ -886,6 +993,9 @@ Figure~\ref{fig:bt_structure} sketches this structure.
 
 \paragraph{Block Thomas elimination.}
 Equation~\eqref{eq:poisson_blocktri} is eliminated by the block form of the Thomas algorithm.
+\kw{schur}A \emph{Schur complement} is what remains of a diagonal block once the unknowns of the preceding block have been eliminated.
+Solving block row $j-1$ for $\mathbf{p}_{j-1}$ and substituting the result into block row $j$ removes $\mathbf{p}_{j-1}$ from that row, but changes its diagonal block from $\mathbf{D}_j$ to $\mathbf{D}_j - \mathbf{S}_j\,\mathbf{M}_{j-1}^{-1}\,\mathbf{N}_{j-1}$; this modified block is the Schur complement $\mathbf{M}_j$.
+It is the block counterpart of the updated pivot in ordinary Gaussian elimination, where subtracting a multiple of the row above changes the diagonal entry from $a_{jj}$ to $a_{jj} - a_{j,j-1}\,a_{j-1,j}/a_{j-1,j-1}$ (compare the scalar example in Section~\ref{sec:thomas_example}).
 The forward elimination forms the Schur complements
 \begin{equation}
     \mathbf{M}_1 = \mathbf{D}_1,
@@ -901,7 +1011,10 @@ after which the solution follows from two sweeps over the axial stations,
     \mathbf{p}_j &= \mathbf{y}_j - a_z\,\mathbf{M}_j^{-1}\,\mathbf{p}_{j+1},
         && j = n_z,\dots,1 \quad \text{(back substitution)} .
 \end{align}
-Each $\mathbf{M}_j$ is factorised with a hand-written Doolittle LU with partial pivoting, $\mathbf{P}\mathbf{M}_j = \mathbf{L}\mathbf{U}$ (\texttt{lu\_factor.m}), and inverted by forward/back substitution against the identity (\texttt{lu\_solve.m}).
+\kw{doolittle}Each $\mathbf{M}_j$ is factorised with a hand-written Doolittle LU with partial pivoting, $\mathbf{P}\mathbf{M}_j = \mathbf{L}\mathbf{U}$ (\texttt{lu\_factor.m}), and inverted by forward/back substitution against the identity (\texttt{lu\_solve.m}).
+An LU decomposition writes a matrix as the product of a lower-triangular factor $\mathbf{L}$ and an upper-triangular factor $\mathbf{U}$, after which a linear system is solved by two cheap triangular substitutions.
+\emph{Doolittle} (after M.~H.~Doolittle) names the variant in which $\mathbf{L}$ has ones on its diagonal: it is ordinary Gaussian elimination, with the resulting upper-triangular matrix kept as $\mathbf{U}$ and the elimination multipliers stored below the diagonal as $\mathbf{L}$. (The alternative convention, Crout's, puts the ones on the diagonal of $\mathbf{U}$ instead.)
+\emph{Partial pivoting} means that before each elimination step the rows are exchanged so that the largest remaining entry of the current column becomes the pivot, which avoids division by small numbers; the permutation matrix $\mathbf{P}$ records these exchanges.
 Because the unknowns are grouped by axial station, column~$j$ of the $(n_r \times n_z)$ field \emph{is} block~$j$ of the system; the implementation therefore needs no flattening and no flat-index bookkeeping at all.
 Figure~\ref{fig:bt_flowchart} shows the resulting algorithm.
 
@@ -986,7 +1099,7 @@ no convergence test.}
 \end{figure}
 
 
-\paragraph{Cost.}
+\paragraph{Cost.}\kw{flop}
 The operator is constant in time, so the factorisation~\eqref{eq:schur} is performed once, before the time loop, at a cost of $O(n_z\,n_r^3) \approx 3 \times 10^{7}$ flops --- 0.16\,s measured.
 (A \emph{flop} is one floating-point operation, i.e.\ a single addition, subtraction, multiplication or division of two real numbers; counting flops is the usual hardware-independent measure of the work a linear-algebra algorithm requires.)
 This is the advantage of LU-type factorisation stressed in~\cite{Steiner2025}: when the
@@ -1001,7 +1114,7 @@ By construction the diagonal coefficient of Eq.~\eqref{eq:poisson} is minus the 
 Hence $-\mathbf{A}$ is an irreducibly diagonally dominant M-matrix, a property inherited by every Schur complement $\mathbf{M}_j$ in Eq.~\eqref{eq:schur}.
 LU without pivoting is therefore guaranteed to exist and to be backward stable for this operator, which is what makes a hand-written Thomas-type elimination safe here; partial pivoting is retained inside \texttt{lu\_factor.m} regardless, so that the kernel stays generally usable.
 
-Boundary conditions for $p'$:
+\kw{neumann}Boundary conditions for $p'$:
 \begin{itemize}
     \item Centreline ($r=0$): Neumann $\partial p'/\partial r = 0$ (natural: $r_{-\frac{1}{2}} = 0$, flux vanishes)
     \item Wall ($r=0.5$): Neumann $\partial p'/\partial r = 0$
@@ -1153,13 +1266,13 @@ Solve time (per Poisson solve)                   & $1.80$\,ms \\
 \end{tabular}
 \end{table}
 
-The reference solver is MATLAB's sparse backslash (UMFPACK).
+\kw{umfpack}The reference solver is MATLAB's sparse backslash (UMFPACK).
 The meaningful accuracy measure is the \emph{backward} error: the hand-written solver and the library solver reach the same relative residual, to within a factor of four.
 The solution-level difference between them, $3\times10^{-10}$, is not an error in either solver but a consequence of the operator's conditioning --- it lies two orders of magnitude \emph{below} the bound $\operatorname{cond}_1(\mathbf{A})\,\varepsilon_{\text{mach}} = 2.6\times10^{-8}$, so the two are indistinguishable to the accuracy the discrete operator permits.
 
 \subsection{Ghost Cells and Boundary Implementation}
 
-Ghost cells are used to impose the velocity and temperature boundary conditions in the staggered grid.
+\kw{ghost}Ghost cells are used to impose the velocity and temperature boundary conditions in the staggered grid.
 Pressure-correction boundary conditions are imposed directly in the block coefficients of the
 Poisson operator (Sec.~\ref{sec:poisson_solver}); the outlet reference is applied at the last
 pressure cell centre rather than through a pressure ghost cell.
@@ -1325,6 +1438,7 @@ Figure~\ref{fig:flowchart} shows the algorithm implemented in \texttt{main.m}.
 % 5. ANALYTICAL SOLUTION
 % ============================================================================
 \section{Analytical Solution}
+\label{sec:analytical}
 
 For fully developed flow (large $z$), analytical solutions exist for comparison.
 
@@ -1503,14 +1617,6 @@ $\sim\Rey\Pran R^{*2}\approx125$, is needed for this comparison.) This is a mode
 confirmation, built only from the governing PDE and the wall BC, that the physical answer is
 $48/11$ and not the $2.18$ implied by the assignment-literal coefficients.
 
-\paragraph{Why the solver can never reproduce $24/11$.} The energy equation, the wall BC, and the
-inlet condition $\theta_{\text{in}}=0$ are all \emph{linear} in $\theta$, and $\text{Nu}$ in
-\eqref{eq:nusselt} is normalised by the wall flux. Multiplying the imposed wall flux by any
-constant $k$ simply scales the entire $\theta$ field by $k$, leaving $\text{Nu}$ unchanged at
-$48/11$. A CFD run therefore cannot reproduce $24/11$: that number exists only as a property of
-the internally inconsistent literal formula, never of a correctly posed simulation
-\cite{ShahLondon1978,Incropera,KaysCrawford,BirdStewartLightfoot}.
-
 \newpage
 
 % ============================================================================
@@ -1543,6 +1649,7 @@ Time integration & Explicit Adams--Bashforth 2 & 2nd-order; Euler startup \\
 \end{table}
 
 \subsection{Convergence History}
+\label{sec:convergence}
 
 The simulation targets convergence when the continuity, velocity, and temperature residuals fall
 below $10^{-6}$:

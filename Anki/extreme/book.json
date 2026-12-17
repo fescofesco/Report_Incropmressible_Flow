@@ -1,0 +1,41 @@
+{
+  "book": "Pipe-Flow-Report",
+  "deck_name": "Defense Pipe Flow - Extreme",
+  "page_range": {
+    "FM": [1, 8],
+    "Ch01": [9, 9],
+    "Ch02": [10, 12],
+    "Ch03": [13, 25],
+    "Ch04": [26, 29],
+    "Ch05": [30, 32],
+    "Ch06": [33, 38],
+    "Ch07": [39, 39],
+    "AppA": [40, 44],
+    "AppB": [45, 48],
+    "AppC": [49, 77]
+  },
+  "figures": {
+    "Ch01_Fig_01.png": 9,
+    "Ch03_Fig_02.png": 13,
+    "Ch03_Fig_03.png": 20,
+    "Ch03_Fig_04.png": 21,
+    "Ch03_Table_02.png": 24,
+    "Ch03_Table_03.png": 25,
+    "Ch04_Table_04a.png": 26,
+    "Ch04_Table_04b.png": 27,
+    "Ch04_Fig_05.png": 28,
+    "Ch05_Table_Nusselt.png": 32,
+    "Ch06_Table_05.png": 33,
+    "Ch06_Fig_06.png": 33,
+    "Ch06_Fig_07.png": 34,
+    "Ch06_Fig_08.png": 35,
+    "Ch06_Fig_09.png": 35,
+    "Ch06_Fig_10.png": 36,
+    "Ch06_Fig_11.png": 37,
+    "Ch06_Fig_12.png": 38,
+    "AppA_Fig_13.png": 41,
+    "AppA_Fig_14.png": 44,
+    "AppA_Table_Ghost.png": 44
+  },
+  "expected_cards": null
+}
